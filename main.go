@@ -788,6 +788,6 @@ func main() {
 	}()
 
 	if err := srv.Serve(ln); err != nil && err != http.ErrServerClosed {
-		a.logf("服务异常退出：%v", err)
+		app.logf("服务异常退出：%v", err)
 	}
 }
