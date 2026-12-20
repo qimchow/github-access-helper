@@ -1,0 +1,81 @@
+name: build
+
+on:
+  push:
+    branches:
+      - main
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "发布版本号（同时作为 tag 名，例如 v1.0.0）"
+        required: true
+        default: "v1.0.0"
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    name: Windows 构建与发布
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.23"
+
+      - name: 静态检查
+        shell: pwsh
+        run: |
+          go vet ./...
+          gofmt -l .
+
+      - name: 还原图标文件
+        shell: pwsh
+        run: |
+          $b64 = Get-Content assets/logo.ico.b64 -Raw
+          [IO.File]::WriteAllBytes("assets/logo.ico", [Convert]::FromBase64String($b64))
+
+      - name: 生成图标资源
+        shell: pwsh
+        continue-on-error: true
+        run: |
+          go install github.com/akavel/rsrc@latest
+          rsrc -ico assets/logo.ico -o rsrc_windows_amd64.syso
+
+      - name: 编译
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force dist | Out-Null
+          go build -trimpath -ldflags "-s -w -H windowsgui" -o "dist/GitHub访问助手.exe" .
+          Get-Item "dist/GitHub访问助手.exe" | Select-Object Name,Length
+
+      - name: 计算版本号
+        id: ver
+        shell: pwsh
+        run: |
+          $v = "${{ github.event.inputs.version }}"
+          if ([string]::IsNullOrWhiteSpace($v)) { $v = "${{ github.ref_name }}" }
+          if ($v -notmatch '^v[0-9]') { $v = "v1.0.0" }
+          "version=$v" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+          Write-Host "publish version: $v"
+
+      - name: 发布 Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.ver.outputs.version }}
+          name: GitHub 访问助手 ${{ steps.ver.outputs.version }}
+          files: dist/*.exe
+          generate_release_notes: true
+          body: |
+            Windows 64 位单文件版本，双击即用，无需安装。
+
+            **使用**：双击 → UAC 授权 → 浏览器自动打开界面 → 「一键优化（测速 + 写入）」。
+
+            **说明**
+            - 内置 16 个 GitHub 相关域名，通过阿里 / DNSPod DoH 收集候选 IP，对每个候选做真实 TLS 握手测速。
+            - 只修改 hosts 中标记区块内的内容，可随时「恢复默认」。
+            - 测速失败的域名会沿用上次记录，不会写入坏数据。
