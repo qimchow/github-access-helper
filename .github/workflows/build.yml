@@ -33,11 +33,10 @@ jobs:
           go vet ./...
           gofmt -l .
 
-      - name: 还原图标文件
+      - name: 生成图标
         shell: pwsh
         run: |
-          $b64 = Get-Content assets/logo.ico.b64 -Raw
-          [IO.File]::WriteAllBytes("assets/logo.ico", [Convert]::FromBase64String($b64))
+          go run ./tools/makeico -o assets/logo.ico
 
       - name: 生成图标资源
         shell: pwsh
