@@ -15,7 +15,7 @@
 
 ## 下载
 
-到 [Releases](https://github.com/qimchow/github-access-helper/releases/latest) 下载 `GitHub访问助手.exe`，双击即用。
+到 [Releases](https://github.com/qimchow/github-access-helper/releases/latest) 下载 `GitHubAccessHelper.exe`，双击即用。
 
 > 首次启动会请求管理员权限（写 hosts 必需），同意后浏览器会自动打开工具界面。
 
@@ -69,7 +69,7 @@ hosts 里只动下面这块，其余内容原样保留：
 go run ./tools/makeico -o assets/logo.ico
 go install github.com/akavel/rsrc@latest
 rsrc -ico assets/logo.ico -o rsrc_windows_amd64.syso
-go build -trimpath -ldflags "-s -w -H windowsgui" -o "dist/GitHub访问助手.exe" .
+go build -trimpath -ldflags "-s -w -H windowsgui" -o dist/GitHubAccessHelper.exe .
 ```
 
 `-H windowsgui` 让程序不弹控制台；图标通过 `.syso` 资源文件嵌入。

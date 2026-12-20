@@ -49,8 +49,8 @@ jobs:
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force dist | Out-Null
-          go build -trimpath -ldflags "-s -w -H windowsgui" -o "dist/GitHub访问助手.exe" .
-          Get-Item "dist/GitHub访问助手.exe" | Select-Object Name,Length
+          go build -trimpath -ldflags "-s -w -H windowsgui" -o dist/GitHubAccessHelper.exe .
+          Get-Item dist/GitHubAccessHelper.exe | Select-Object Name,Length
 
       - name: 计算版本号
         id: ver
@@ -68,6 +68,7 @@ jobs:
           tag_name: ${{ steps.ver.outputs.version }}
           name: GitHub 访问助手 ${{ steps.ver.outputs.version }}
           files: dist/*.exe
+          overwrite_files: true
           generate_release_notes: true
           body: |
             Windows 64 位单文件版本，双击即用，无需安装。
