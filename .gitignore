@@ -1,0 +1,13 @@
+# 构建产物
+dist/
+*.exe
+*.syso
+rsrc_windows_*.syso
+
+# 由 base64 还原的图标
+assets/logo.ico
+
+# 本地环境
+.vscode/
+.idea/
+*.log
